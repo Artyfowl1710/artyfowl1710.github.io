@@ -1,117 +1,1477 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mihir Khatri: AI research and systems</title>
-<meta name="description" content="Mihir Khatri, computer science researcher. First-author preprint on KV-cache compression. Research intern at IIIT Kancheepuram and IIT Jodhpur. Builds LLM agents, inference systems, and evaluations.">
-<meta property="og:title" content="Mihir Khatri: AI research and systems">
-<meta property="og:description" content="Language models that run lean, hold up under test, and stay in bounds.">
-<meta property="og:image" content="assets/banner.svg">
-<meta name="color-scheme" content="dark">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mihir Khatri | LLM Systems, Safe RL &amp; Local-First AI</title>
+  <meta name="description" content="Mihir Khatri (Artyfowl1710). Computer Science undergraduate at SPIT Mumbai. Author of Ro-SVD (RAIT), Pathwise Safe RL (IEEE TPS under review), and creator of Indra (Origo Labs)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'Inter', 'sans-serif'],
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            bone: '#EFEDE5',
+            boneDeep: '#E3DFD2',
+            ink: '#030303',
+            forest: '#26604E',
+            sage: '#ADD2B7',
+            moss: '#D3DEA6',
+            limePulse: '#D0D656',
+            vermilion: '#D5200F',
+            cobalt: '#2472E0',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bone: #EFEDE5;
+      --bone-deep: #E3DFD2;
+      --ink: #030303;
+      --forest: #26604E;
+      --sage: #ADD2B7;
+      --moss: #D3DEA6;
+      --lime: #D0D656;
+      --vermilion: #D5200F;
+      --cobalt: #2472E0;
+    }
+
+    html { background-color: var(--bone); }
+    body {
+      background-color: var(--bone);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Scroll progress line */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--forest), var(--cobalt), var(--vermilion));
+      z-index: 60;
+    }
+
+    /* Custom spring cursor (desktop pointer only) */
+    @media (hover: hover) and (pointer: fine) {
+      #cursor-dot, #cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 70;
+        transform: translate(-50%, -50%);
+      }
+      #cursor-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 9999px;
+        background: var(--ink);
+        transition: opacity 0.18s ease;
+      }
+      #cursor-ring {
+        width: 32px;
+        height: 32px;
+        border-radius: 9999px;
+        border: 1.5px solid rgba(3, 3, 3, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: var(--bone);
+        transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                    height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                    background-color 0.22s ease,
+                    border-color 0.22s ease;
+      }
+      #cursor-ring.active {
+        width: 66px;
+        height: 66px;
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+    }
+    @media (hover: none), (pointer: coarse) {
+      #cursor-dot, #cursor-ring { display: none; }
+    }
+
+    /* Kinetic headline mask reveal */
+    .mask-wrap { overflow: hidden; display: block; }
+    .mask-rise {
+      display: inline-block;
+      transform: translateY(108%);
+      opacity: 0;
+      animation: riseIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .d1 { animation-delay: 0.06s; }
+    .d2 { animation-delay: 0.16s; }
+    .d3 { animation-delay: 0.26s; }
+    @keyframes riseIn {
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Editorial ledger hover sweep */
+    .ledger-row {
+      position: relative;
+      transition: background-color 0.28s cubic-bezier(0.16, 1, 0.3, 1), padding-left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .ledger-row:hover {
+      background-color: rgba(3, 3, 3, 0.04);
+      padding-left: 1rem;
+    }
+
+    /* Kinetic marquee */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 34s linear infinite;
+    }
+    .marquee-shell:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Range slider styling */
+    input[type="range"].editorial-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: rgba(3, 3, 3, 0.18);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].editorial-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--ink);
+      border: 2px solid var(--bone);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .magnetic {
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .live-dot {
+      box-shadow: 0 0 0 0 rgba(38, 96, 78, 0.55);
+      animation: livePulse 2.2s infinite;
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(38, 96, 78, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(38, 96, 78, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(38, 96, 78, 0); }
+    }
+  </style>
 </head>
-<body>
-<div class="wrap">
-<nav aria-label="Primary"><a class="brand" href="#top">Mihir Khatri</a>
-<div class="links"><a href="#threads">Research</a><a href="projects.html">Projects</a><a href="notes.html">Notes</a><a href="#record">Record</a><a href="https://arty1710.substack.com">Writing</a><a class="pill" href="resume.pdf">Resume</a></div></nav>
+<body class="font-sans antialiased selection:bg-[#D0D656] selection:text-[#030303]">
+  <div id="scroll-progress"></div>
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"><span id="cursor-label"></span></div>
 
-<header class="hero" id="top">
-<div>
-<p class="kick">AI research and systems, Mumbai</p>
-<h1 class="mix" data-mix>Lean. Tested. Safe.</h1>
-<p class="lede">Language models that run in less memory, hold up under rigorous evaluation, and stay inside their limits.</p>
-<p class="sub">Third-year B.Tech in Computer Science at SPIT Mumbai, GPA 9.4. First-author preprint on KV-cache compression. Research intern at IIIT Kancheepuram and IIT Jodhpur. Open to collaborations and internships.</p>
-<div class="cta"><a class="btn main" href="mailto:khatrimihir672@gmail.com">Start a conversation</a><a class="btn" href="resume.pdf">Download resume</a><a class="btn" href="https://github.com/Artyfowl1710">GitHub</a></div>
-</div>
-<figure>
-<canvas id="m" width="28" height="28" role="img" aria-label="A synthetic matrix rebuilt from its strongest components; the slider sets how many components are kept"></canvas>
-<div class="ctl"><label for="r">Components kept</label><input id="r" type="range" min="1" max="28" value="3"><output id="o" for="r">3 of 28</output></div>
-<figcaption>A synthetic matrix rebuilt from its strongest components. A few directions carry most of the signal, the idea behind my Ro-SVD work. Reconstruction error: <b id="e"></b></figcaption>
-</figure>
-</header>
+  <!-- Continuous Flow-Field Background Canvas -->
+  <canvas id="flow-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-65"></canvas>
 
-<section class="band" aria-label="Thesis"><div class="thesis">
-<div><h3>Memory is the bottleneck.</h3><p>Long-context inference runs out of GPU memory first. My preprint cuts the KV cache by <b>35.1%</b> and keeps quality.</p></div>
-<div><h3>Evaluation is the product.</h3><p>A result needs a test it can fail. I run full benchmarks, <b>16 LongBench subsets</b>, and significance tests, not hand-picked examples.</p></div>
-<div><h3>Agents need walls.</h3><p>Agent-written code runs in a <b>sandbox</b> with no network and hard limits, behind a server that manages its own GPU memory.</p></div>
-<div><h3>Claims need proof.</h3><p>Safe control of a power grid, jailbreaks across text and video: each gets a measured answer, not a demo.</p></div>
-</div></section>
+  <!-- EDITORIAL MASTHEAD -->
+  <header class="sticky top-0 z-40 border-b border-[#030303]/12 bg-[#EFEDE5]/88 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-15 py-3 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 shrink-0 group" data-cursor="TOP">
+        <span class="w-8 h-8 rounded-full bg-[#030303] text-[#EFEDE5] flex items-center justify-center font-display font-bold text-xs group-hover:bg-[#26604E] transition">MK</span>
+        <div class="leading-tight">
+          <div class="font-display font-bold text-sm tracking-tight">MIHIR KHATRI</div>
+          <div class="text-[10px] font-mono text-[#030303]/55">SPIT MUMBAI · CSE '28</div>
+        </div>
+      </a>
 
-<section class="band" id="threads"><h2 class="mix" data-mix>Research threads</h2>
-<div class="thread"><div class="num">01</div><div><span class="tag">First-author preprint, Zenodo, May 2026</span><h3>Ro-SVD: position-aware KV-cache compression</h3></div><p>Online low-rank compression of pre-RoPE keys in grouped-query attention, with per-head adaptive rank allocation, a custom CUDA de-rotation kernel, and a randomised SVD path. Over 1,602 samples on all 16 LongBench subsets (Qwen2.5-7B-Instruct, 4-bit NF4, dual T4): <b>73.91% ROUGE-L win rate</b> against the uncompressed baseline.</p><details><summary>What I learned</summary><p>Python-loop SVD added 29.5% latency, so the algorithm was not the whole story: the implementation had to be batched and randomised. Head-level analysis mattered too, since a few high-entropy heads need more rank than the rest.</p></details></div>
-<div class="thread"><div class="num">02</div><div><span class="tag">IIIT Kancheepuram, Prof. Rajesh Kolluri, 2026 to now</span><h3>Safe reinforcement learning for vehicle-to-grid control</h3></div><p>A differentiable residual-Dyna world model: an analytical AC power-flow base plus a learned residual, a quadratic-programming safety projection, and personalised federated learning. Early results are promising.</p><details><summary>What I learned</summary><p>Safety constraints belong in the architecture, not the reward. The projection layer guarantees feasible actions, so the learned residual only has to correct the physics model.</p></details></div>
-<div class="thread"><div class="num">03</div><div><span class="tag">IIT Jodhpur, Prof. Deeksha Varshney, 2026 to now</span><h3>Multilingual small-model distillation</h3></div><p>Analysis of distilled small language models on multilingual tasks, extending Microsoft's Phi family to new evaluation settings. Equal contributor on hypotheses, experiments, and evaluation.</p></div>
-<div class="thread"><div class="num">04</div><div><span class="tag">Multi-agent harness, 2026</span><h3>Sentinel: cross-modal red-teaming</h3></div><p>Probes LLMs across five attack categories and measures how jailbreak success shifts between text, image, and video delivery, compared with McNemar and Wilcoxon tests. Code is private for now.</p><details><summary>What I learned</summary><p>Raw pass rates mislead. Paired tests changed which differences I trusted, and the modality gap only became visible once delivery format was held as the single changing variable.</p></details></div>
-</section>
+      <nav class="hidden lg:flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#030303]/75">
+        <a href="#rosvd" class="px-3 py-1.5 rounded-full hover:bg-[#030303] hover:text-[#EFEDE5] transition">01 Ro-SVD</a>
+        <a href="#indra" class="px-3 py-1.5 rounded-full hover:bg-[#030303] hover:text-[#EFEDE5] transition">02 Indra</a>
+        <a href="#saferl" class="px-3 py-1.5 rounded-full hover:bg-[#030303] hover:text-[#EFEDE5] transition">03 Safe RL</a>
+        <a href="#upstream" class="px-3 py-1.5 rounded-full hover:bg-[#030303] hover:text-[#EFEDE5] transition">04 Upstream</a>
+        <a href="#archive" class="px-3 py-1.5 rounded-full hover:bg-[#030303] hover:text-[#EFEDE5] transition">05 Archive</a>
+      </nav>
 
-<section class="band" aria-label="Numbers"><div class="stats">
-<div class="stat"><strong>1,602</strong><span>benchmark samples per evaluation run</span></div>
-<div class="stat"><strong>7.5x</strong><span>inference speedup with over 0.99 Pearson r (ZENSO)</span></div>
-<div class="stat"><strong>47/176</strong><span>Kaggle IMAGINE, MEG imagined-word decoding</span></div>
-<div class="stat"><strong>99.999</strong><span>validation accuracy, Amazon ML Challenge 2026</span></div>
-</div></section>
+      <div class="flex items-center gap-2">
+        <span id="ist-clock" class="hidden sm:inline-block text-[11px] font-mono text-[#030303]/55 px-2">IST --:--:--</span>
+        <button id="flow-toggle" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#030303]/20 text-[11px] font-mono hover:bg-[#D3DEA6] transition">
+          <span id="flow-dot" class="w-1.5 h-1.5 rounded-full bg-[#26604E]"></span>
+          <span id="flow-label">FLOW</span>
+        </button>
+        <button id="cmd-open-btn" type="button" data-cursor="CMD" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#030303] text-[#EFEDE5] text-[11px] font-mono hover:bg-[#26604E] transition">
+          <span>Index</span>
+          <span class="opacity-60">Ctrl K</span>
+        </button>
+        <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-full border border-[#030303]/20" aria-label="Menu">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
 
-<section class="band" id="projects"><h2 class="mix" data-mix>Things I have built</h2>
-<div class="grid">
-<a class="tile" href="https://github.com/Artyfowl1710/Summertime-server"><h3>INDRA and Summertime</h3><p>An air-gapped AI workbench for SIH 2026. An OpenAI-compatible GPU gateway with LRU memory management and a Docker and gVisor code sandbox, plus a client with a tool-calling agent orchestrator.</p><small>Server code, client at Indra_lok on GitHub</small></a>
-<a class="tile" href="https://skill-flow-ai.netlify.app/"><h3>SkillFlow AI</h3><p>Agentic skill-bartering platform built for the JPMC Agastya Foundation. Matches learners and mentors with no manual moderation.</p><small>Live site</small></a>
-<a class="tile" href="https://github.com/kaival775/faraway-hack"><h3>Form-filling agents</h3><p>CivicFlow and the FAR AWAY agent find a form, infer its fields, and fill it in end to end with Playwright or Selenium.</p><small>FAR AWAY code on GitHub</small></a>
-<a class="tile" href="https://github.com/Artyfowl1710"><h3>Setu, Mineguard, auto_doc</h3><p>Offline Bluetooth-mesh disaster messaging, YOLO rockfall detection, and a PaddleOCR pipeline that recovers text from degraded scans.</p><small>All repositories on GitHub</small></a>
-</div><p style="margin-top:1.6rem"><a class="btn main" href="projects.html">Read the case studies</a> <a class="btn" href="notes.html">Engineering notes</a></p></section>
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-[#030303]/12 bg-[#030303] text-[#EFEDE5] px-5 py-4 space-y-1">
+      <a href="#rosvd" class="mobile-nav-link block py-2 text-xs font-mono uppercase tracking-wider hover:text-[#D0D656]">01 / Ro-SVD (RAIT Accepted)</a>
+      <a href="#indra" class="mobile-nav-link block py-2 text-xs font-mono uppercase tracking-wider hover:text-[#D0D656]">02 / Indra (Origo Labs)</a>
+      <a href="#saferl" class="mobile-nav-link block py-2 text-xs font-mono uppercase tracking-wider hover:text-[#D0D656]">03 / Pathwise Safe RL (IEEE TPS)</a>
+      <a href="#upstream" class="mobile-nav-link block py-2 text-xs font-mono uppercase tracking-wider hover:text-[#D0D656]">04 / Upstream PRs &amp; Experience</a>
+      <a href="#archive" class="mobile-nav-link block py-2 text-xs font-mono uppercase tracking-wider hover:text-[#D0D656]">05 / Systems Archive &amp; Contact</a>
+    </div>
+  </header>
 
-<section class="band" id="record"><div class="split"><h2 class="mix" data-mix>Track record</h2>
-<ul class="list">
-<li><strong>Daten &amp; Wissen, AI/ML intern, 2025</strong><span>Fine-tuned PaddleOCR for license plates to about 88% end-to-end accuracy and compared U-Net, SAM, and ResNet backbones on latency against accuracy.</span></li>
-<li><strong>Smart India Hackathon 2026</strong><span>Qualified SPIT's internal rounds. National result pending.</span></li>
-<li><strong>Open source</strong><span>Two open pull requests to <a href="https://github.com/ML4SCI/DeepLense-AI-Scientist/pulls">ML4SCI DeepLense-AI-Scientist</a>.</span></li>
-<li><strong>Chess</strong><span>FIDE-rated 1700, SPIT institute champion.</span></li>
-<li><strong>Certificates</strong><span>Hugging Face Agents and NLP, NVIDIA DLI Agentic AI, Google Cloud ML APIs and Agent Fundamentals.</span></li>
-<li><strong>Writing</strong><span><a href="https://arty1710.substack.com">Gradient: Weight &amp; Meaning</a>, an explainer series on how language models work.</span></li>
-</ul></div></section>
+  <main id="top" class="relative z-10">
+    <!-- HERO: EDITORIAL MONOGRAPH OPENING -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-8 border-b border-[#030303]/15">
+        <div class="inline-flex items-center gap-2.5 text-xs font-mono text-[#030303]">
+          <span class="w-2 h-2 rounded-full bg-[#26604E] live-dot shrink-0"></span>
+          <span>Research Intern @ IIITDM Kancheepuram &amp; IIT Jodhpur · Creator of Indra (v1.8.0-rc.1)</span>
+        </div>
+        <div class="text-xs font-mono text-[#030303]/60">
+          Vasai / Mumbai · CGPA 9.4 / 10.0
+        </div>
+      </div>
 
-<section class="band cut"><h2 class="mix" data-mix>Build something with me</h2>
-<div class="cta"><a class="btn main" href="mailto:khatrimihir672@gmail.com">khatrimihir672@gmail.com</a><a class="btn" href="https://www.linkedin.com/in/mihir-khatri-bbb57a37a/">LinkedIn</a><a class="btn" href="https://orcid.org/0009-0004-9166-6891">ORCID</a></div></section>
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 pt-10 items-start">
+        <div class="lg:col-span-7 space-y-8">
+          <h1 class="font-display font-extrabold text-[2.55rem] sm:text-6xl lg:text-[4.5rem] leading-[0.97] tracking-tight text-[#030303]">
+            <span class="mask-wrap"><span class="mask-rise d1">COMPRESSING</span></span>
+            <span class="mask-wrap">
+              <span class="mask-rise d2">
+                <span class="font-serif italic font-normal text-[#26604E] pr-2">KV Caches,</span>
+                <span>CERTIFYING</span>
+              </span>
+            </span>
+            <span class="mask-wrap"><span class="mask-rise d3">SAFE CONTROL &amp; AGENTS.</span></span>
+          </h1>
 
-<footer><span>Mihir Khatri, Mumbai, India</span>
-<div class="links"><a href="https://github.com/Artyfowl1710">GitHub</a><a href="https://www.kaggle.com/mihirkhatri1710">Kaggle</a><a href="https://leetcode.com/u/fowl1710/">LeetCode</a><a href="https://arty1710.substack.com">Substack</a><a href="resume.pdf">Resume</a></div></footer>
-</div>
-<script src="site.js"></script>
-<script>
-(function(){
-var N=28,c=document.getElementById('m'),x=c.getContext('2d'),s=document.getElementById('r'),o=document.getElementById('o');
-var comps=[],mx=0,i,a,b,u,v,full;
-for(i=0;i<N;i++){
-  var f1=i*0.5+0.5,f2=((i*7+3)%13)*0.5+0.5,ph=i*1.3,w=1/Math.pow(i+1,1.05);
-  u=[];v=[];
-  for(a=0;a<N;a++){u.push(Math.cos(Math.PI*f1*(a+.5)/N+ph));v.push(Math.cos(Math.PI*f2*(a+.5)/N-ph*.5));}
-  comps.push({u:u,v:v,w:w});
-}
-function build(r){var m=new Float32Array(N*N),k,C;for(k=0;k<r;k++){C=comps[k];for(a=0;a<N;a++)for(b=0;b<N;b++)m[a*N+b]+=C.w*C.u[a]*C.v[b];}return m;}
-full=build(N);for(i=0;i<full.length;i++)mx=Math.max(mx,Math.abs(full[i]));
-var B=[18,12,43],P=[155,123,255],L=[216,255,62];
-function draw(r){
-  var m=build(r),img=x.createImageData(N,N),val,al,col,p;
-  for(a=0;a<N;a++)for(b=0;b<N;b++){
-    val=m[a*N+b]/mx;al=Math.pow(Math.min(1,Math.abs(val)),.8);col=val>=0?P:L;p=(a*N+b)*4;
-    img.data[p]=B[0]+(col[0]-B[0])*al;img.data[p+1]=B[1]+(col[1]-B[1])*al;img.data[p+2]=B[2]+(col[2]-B[2])*al;img.data[p+3]=255;
-  }
-  x.putImageData(img,0,0);o.textContent=r+' of '+N;
-}
-s.addEventListener('input',function(){draw(+s.value)});
-draw(+s.value);
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-  var r=1,go=true;
-  s.addEventListener('pointerdown',function(){go=false});s.addEventListener('keydown',function(){go=false});
-  (function tick(){if(!go)return;s.value=r;draw(r);if(r>=12){go=false;s.value=3;draw(3);return}r++;setTimeout(tick,170)})();
-}
+          <p class="text-base sm:text-lg text-[#030303]/80 leading-relaxed max-w-xl">
+            I study where neural systems hit physical or memory limits and build the mechanisms underneath: pre-RoPE low-rank KV compression (<strong class="text-[#030303]">Ro-SVD, accepted at RAIT</strong>), conformally certified safe RL for power grids (<strong class="text-[#030303]">IEEE TPS Q1, under review</strong>), and <strong class="text-[#26604E]">Indra</strong>, a local-first Windows AI workstation.
+          </p>
 
-/* reconstruction error */
-var fn=0,E=document.getElementById('e');for(i=0;i<full.length;i++)fn+=full[i]*full[i];
-var _d=draw;draw=function(r){_d(r);var m=build(r),q=0,k;for(k=0;k<m.length;k++){var t=m[k]-full[k];q+=t*t}E.textContent=Math.round(Math.sqrt(q/fn)*100)+'%'};draw(+s.value);
-})();
-</script>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <a href="https://github.com/Artyfowl1710" target="_blank" rel="noopener noreferrer" data-cursor="GITHUB" class="magnetic inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#030303] text-[#EFEDE5] text-xs font-mono font-semibold hover:bg-[#26604E]">
+              <i data-lucide="github" class="w-4 h-4"></i>
+              <span>github.com/Artyfowl1710</span>
+            </a>
+            <a href="https://x.com/theeternity1710" target="_blank" rel="noopener noreferrer" data-cursor="X.COM" class="magnetic inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#2472E0] text-white text-xs font-mono font-semibold hover:bg-[#030303]">
+              <i data-lucide="twitter" class="w-4 h-4"></i>
+              <span>@theeternity1710</span>
+            </a>
+            <a href="https://www.linkedin.com/in/mihir-khatri-bbb57a37a/" target="_blank" rel="noopener noreferrer" class="magnetic px-4 py-3 rounded-full border border-[#030303]/25 text-xs font-mono hover:bg-[#030303] hover:text-[#EFEDE5]">LinkedIn</a>
+            <a href="https://orcid.org/0009-0004-9166-6891" target="_blank" rel="noopener noreferrer" class="magnetic px-4 py-3 rounded-full border border-[#030303]/25 text-xs font-mono hover:bg-[#030303] hover:text-[#EFEDE5]">ORCID</a>
+            <a href="https://www.kaggle.com/mihirkhatri1710" target="_blank" rel="noopener noreferrer" class="magnetic px-4 py-3 rounded-full border border-[#030303]/25 text-xs font-mono hover:bg-[#030303] hover:text-[#EFEDE5]">Kaggle</a>
+            <button id="copy-email-hero" type="button" data-cursor="COPY" class="magnetic px-4 py-3 rounded-full bg-[#D0D656] text-[#030303] text-xs font-mono font-semibold hover:bg-[#ADD2B7]">
+              Copy Email
+            </button>
+          </div>
+        </div>
+
+        <!-- Editorial Table of Contents / Live Dossier (Zero AI Bento Clichés) -->
+        <div class="lg:col-span-5 border-t border-[#030303] pt-4">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-[#030303]/55 pb-3">
+            <span>Selected Dossier (2025-2026)</span>
+            <span>Click to inspect</span>
+          </div>
+          <div class="divide-y divide-[#030303]/15 border-b border-[#030303]/15">
+            <a href="#rosvd" data-cursor="LAB" class="ledger-row block py-4 group">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span class="text-[#26604E] font-semibold">01 · ACCEPTED AT RAIT</span>
+                <span class="text-[#030303]/50">1.23x-1.54x · 1,539 evals</span>
+              </div>
+              <div class="font-display font-bold text-lg text-[#030303] mt-1 group-hover:text-[#26604E] transition">Ro-SVD: Pre-RoPE KV-Cache Compression</div>
+              <p class="text-xs text-[#030303]/65 mt-0.5">Interactive storage model + all 11 LongBench configs + honest de-rotation audit.</p>
+            </a>
+
+            <a href="#indra" data-cursor="SYSTEM" class="ledger-row block py-4 group">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span class="text-[#2472E0] font-semibold">02 · MIT OPEN SOURCE</span>
+                <span class="text-[#030303]/50">v1.8.0-rc.1 · 50% T-Bench</span>
+              </div>
+              <div class="font-display font-bold text-lg text-[#030303] mt-1 group-hover:text-[#2472E0] transition">Indra (Origo Labs)</div>
+              <p class="text-xs text-[#030303]/65 mt-0.5">Local-first Windows x64 AI workstation with approval gates, diffs &amp; audit trails.</p>
+            </a>
+
+            <a href="#saferl" data-cursor="PAPER" class="ledger-row block py-4 group">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span class="text-[#D5200F] font-semibold">03 · IEEE TPS (Q1) UNDER REVIEW</span>
+                <span class="text-[#030303]/50">0 AC Violations</span>
+              </div>
+              <div class="font-display font-bold text-lg text-[#030303] mt-1 group-hover:text-[#D5200F] transition">Pathwise Safe RL under Polyhedral Constraints</div>
+              <p class="text-xs text-[#030303]/65 mt-0.5">Physics-informed residual world model + conformal safety projection on IEEE 33-bus.</p>
+            </a>
+
+            <a href="#upstream" data-cursor="PRS" class="ledger-row block py-4 group">
+              <div class="flex items-center justify-between text-[11px] font-mono">
+                <span class="text-[#030303] font-semibold">04 · UPSTREAM OPEN SOURCE</span>
+                <span class="text-[#030303]/50">3 Merged · 5 Open</span>
+              </div>
+              <div class="font-display font-bold text-lg text-[#030303] mt-1">CVXPY, PostHog, GitNexus, Qdrant, OpenVINO</div>
+              <p class="text-xs text-[#030303]/65 mt-0.5">Merged upstream PRs (#3630, #1261, #4164) and active contributions.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KINETIC EDITORIAL TICKER -->
+    <div class="marquee-shell bg-[#030303] text-[#EFEDE5] py-3 border-y border-[#030303] overflow-hidden select-none">
+      <div class="marquee-track flex items-center gap-8 font-mono text-xs uppercase tracking-widest">
+        <span class="flex items-center gap-8">
+          <span class="text-[#D0D656]">RO-SVD ACCEPTED AT RAIT</span><span>/</span>
+          <span>1,539 LONGBENCH EVALUATIONS</span><span>/</span>
+          <span class="text-[#ADD2B7]">INDRA v1.8.0-rc.1 (50% TERMINAL-BENCH 2.0)</span><span>/</span>
+          <span>IEEE TRANSACTIONS ON POWER SYSTEMS (Q1, UNDER REVIEW)</span><span>/</span>
+          <span class="text-[#D0D656]">CVXPY #3630 · POSTHOG #1261 · GITNEXUS #4164</span><span>/</span>
+        </span>
+        <span class="flex items-center gap-8" aria-hidden="true">
+          <span class="text-[#D0D656]">RO-SVD ACCEPTED AT RAIT</span><span>/</span>
+          <span>1,539 LONGBENCH EVALUATIONS</span><span>/</span>
+          <span class="text-[#ADD2B7]">INDRA v1.8.0-rc.1 (50% TERMINAL-BENCH 2.0)</span><span>/</span>
+          <span>IEEE TRANSACTIONS ON POWER SYSTEMS (Q1, UNDER REVIEW)</span><span>/</span>
+          <span class="text-[#D0D656]">CVXPY #3630 · POSTHOG #1261 · GITNEXUS #4164</span><span>/</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20 space-y-28">
+      <!-- 01 / RO-SVD INTERACTIVE RESEARCH LAB (REAL PAPER EQUATIONS & DATA) -->
+      <section id="rosvd" class="scroll-mt-20 reveal space-y-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#030303]/15 pb-6">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#D0D656] text-[#030303] font-semibold">ACCEPTED AT RAIT</span>
+              <span class="text-[#26604E] uppercase tracking-widest">01 / Interactive Research Monograph</span>
+            </div>
+            <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-[#030303] leading-[1.02]">
+              Ro-SVD: Position-Aware <span class="font-serif italic font-normal text-[#26604E]">KV-Cache Compression</span>
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://github.com/Artyfowl1710/Ro-SVD-Position-Aware-SVD-Compression-of-KV-Caches-in-Grouped-Query-Attention-Model" target="_blank" rel="noopener noreferrer" data-cursor="CODE" class="magnetic px-4 py-2 rounded-full bg-[#030303] text-[#EFEDE5] text-xs font-mono hover:bg-[#26604E]">Code &amp; Implementation ↗</a>
+            <button id="copy-rosvd-bib" type="button" data-cursor="BIBTEX" class="magnetic px-4 py-2 rounded-full border border-[#030303]/25 text-xs font-mono hover:bg-[#D0D656]">Copy BibTeX</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Left: Interactive Equation (3)-(4) Storage Calculator -->
+          <div class="lg:col-span-5 rounded-3xl bg-[#E3DFD2]/80 border border-[#030303]/15 p-6 space-y-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-[#26604E] font-semibold">Live Storage Model (Eq. 3-4)</span>
+              <span class="text-[11px] font-mono text-[#030303]/60">Qwen2.5-7B · L=28 · H_kv=4 · d=128</span>
+            </div>
+
+            <p class="text-xs text-[#030303]/75 leading-relaxed">
+              Reverses RoPE on keys (<code class="font-mono text-[#030303]">K' = R_m^T K_m</code>), applies thin SVD with a three-zone depth rank schedule and per-head Frobenius energy gate, and keeps the last <code class="font-mono text-[#030303]">w</code> tokens in fp16. Separate byte checks match logged tensors within 0.005 MiB (0.013%).
+            </p>
+
+            <!-- Controls -->
+            <div class="space-y-4 pt-1">
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1.5">
+                  <span>Context Length (T)</span>
+                  <span id="calc-T-val" class="font-semibold text-[#26604E]">4000 tokens</span>
+                </div>
+                <input id="calc-T" type="range" min="256" max="8192" step="64" value="4000" class="editorial-range w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1.5">
+                  <span>Recent fp16 Window (w)</span>
+                  <span id="calc-w-val" class="font-semibold text-[#26604E]">64 tokens</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5">
+                  <button type="button" data-w="32" class="w-btn py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">32</button>
+                  <button type="button" data-w="64" class="w-btn py-1.5 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition">64</button>
+                  <button type="button" data-w="128" class="w-btn py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">128</button>
+                  <button type="button" data-w="256" class="w-btn py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">256</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1.5">
+                  <span>Depth-Band Ranks (Early / Mid / Late)</span>
+                  <span id="calc-breakeven" class="text-[#030303]/60">Break-even: 248 tok</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-ranks="112,96,80" class="rank-btn py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">112/96/80</button>
+                  <button type="button" data-ranks="96,80,64" class="rank-btn py-1.5 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition">96/80/64</button>
+                  <button type="button" data-ranks="80,64,48" class="rank-btn py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">80/64/48</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Computed Readouts -->
+            <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-[#030303]/12">
+              <div class="rounded-2xl bg-[#EFEDE5] p-3 border border-[#030303]/10">
+                <div class="text-[10px] font-mono text-[#030303]/55">M_full(T)</div>
+                <div id="out-mfull" class="font-display font-bold text-lg text-[#030303] mt-0.5">218.8 MiB</div>
+              </div>
+              <div class="rounded-2xl bg-[#EFEDE5] p-3 border border-[#030303]/10">
+                <div class="text-[10px] font-mono text-[#030303]/55">M_fac(T)</div>
+                <div id="out-mfac" class="font-display font-bold text-lg text-[#26604E] mt-0.5">143.0 MiB</div>
+              </div>
+              <div class="rounded-2xl bg-[#030303] text-[#EFEDE5] p-3">
+                <div class="text-[10px] font-mono text-[#D0D656]">RATIO C_fac</div>
+                <div id="out-ratio" class="font-display font-bold text-lg text-[#D0D656] mt-0.5">1.53x</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Paper Findings Explorer (3 Real Views from PDF) -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-rosvd-view="configs" class="rosvd-view-btn px-4 py-2 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition">Table I: 11 Configs (C1-C11)</button>
+              <button type="button" data-rosvd-view="curve" class="rosvd-view-btn px-4 py-2 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">Fig. 2: Ratio vs. Length</button>
+              <button type="button" data-rosvd-view="honesty" class="rosvd-view-btn px-4 py-2 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">Q3 &amp; Threats to Validity</button>
+            </div>
+
+            <!-- View 1: Table I Explorer -->
+            <div id="rosvd-view-configs" class="rounded-3xl bg-[#EFEDE5] border border-[#030303]/15 p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-mono text-[#030303]/70">1,539 prompt-config evaluations · 160 LongBench prompts · Paired ROUGE-L vs Base</div>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#ADD2B7]/70 text-[11px] font-mono text-[#030303]">Pooled: +0.0097 (73.7% wins+ties)</span>
+              </div>
+              <div class="relative h-56">
+                <canvas id="rosvd-configs-chart"></canvas>
+              </div>
+              <div id="config-inspector" class="rounded-2xl bg-[#E3DFD2]/70 p-3.5 text-xs font-mono text-[#030303] flex flex-wrap items-center justify-between gap-2">
+                <span><strong>C10 (Best Full Coverage):</strong> T=4000, w=64, tau=0.85, ranks 96/80/64, C_fac=1.53x, ΔRo-SVD=+0.0080 (95% CI [-0.0076, +0.0211])</span>
+              </div>
+            </div>
+
+            <!-- View 2: Fig 2 Analytic Ratio Curve -->
+            <div id="rosvd-view-curve" class="hidden rounded-3xl bg-[#EFEDE5] border border-[#030303]/15 p-5 sm:p-6 space-y-4">
+              <div class="text-xs font-mono text-[#030303]/70">Analytic storage ratio C_fac(T) across all three rank schedules at your selected window w</div>
+              <div class="relative h-64">
+                <canvas id="rosvd-curve-chart"></canvas>
+              </div>
+            </div>
+
+            <!-- View 3: Scientific Rigor / Q3 & Table III -->
+            <div id="rosvd-view-honesty" class="hidden rounded-3xl bg-[#030303] text-[#EFEDE5] p-6 space-y-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-[#D0D656]">What the Controlled Ablation Actually Shows (Table II &amp; III)</div>
+              <div class="grid sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+                  <div class="font-mono text-[#ADD2B7]">Matched Decoding Path (Ro-SVD vs Std SVD)</div>
+                  <p class="text-white/80">Pooled difference is <strong class="text-white">-0.0051 ROUGE-L</strong> (95% CI [-0.0138, +0.0021], permutation p=0.217). No detectable aggregate gain from de-rotation alone.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+                  <div class="font-mono text-[#D0D656]">gov_report Long-Doc Finding</div>
+                  <p class="text-white/80">Ro-SVD beat Std SVD on all 10/10 prompts with <strong class="text-white">+0.0199 ROUGE-L</strong> (Holm-adjusted p=0.031) across all 10 configs covering gov_report.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+                  <div class="font-mono text-white/70">Latency Overhead (Unfused SVD)</div>
+                  <p class="text-white/80">Mean wall-clock time: Base 15.55s, Std SVD 17.46s (+12.3%), Ro-SVD 18.86s (+21.3%) on dual T4 GPUs.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+                  <div class="font-mono text-[#D5200F]">Explicit Scope Limits</div>
+                  <p class="text-white/80">Quality eval reconstructs full caches before decoding; realized gated savings require logging per-head gate flags (Eq. 5).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 / INDRA (ORIGO LABS) FULL-BLEED DARK EDITORIAL BLOCK -->
+      <section id="indra" class="scroll-mt-20 reveal">
+        <div class="rounded-[2.25rem] bg-[#030303] text-[#EFEDE5] p-6 sm:p-10 lg:p-12 space-y-10 shadow-2xl">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/12 pb-8">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                <span class="px-3 py-1 rounded-full bg-[#D0D656] text-[#030303] font-semibold">v1.8.0-rc.1 · MIT</span>
+                <span class="text-[#ADD2B7] uppercase tracking-widest">02 / Local-First AI Workstation</span>
+              </div>
+              <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight leading-none">
+                Indra <span class="font-serif italic font-normal text-[#ADD2B7]">by Origo Labs</span>
+              </h2>
+              <p class="text-sm sm:text-base text-white/75 max-w-2xl leading-relaxed">
+                Publicly released Windows x64 AI workstation built on Nous Research's Hermes agent framework. Local document indexing, hosted or local model servers (Ollama, llama.cpp, vLLM), human-in-the-loop approval gates, inspectable file diffs, and signed audit trails.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="https://www.origolabs.in/" target="_blank" rel="noopener noreferrer" data-cursor="SITE" class="magnetic px-4 py-2.5 rounded-full bg-[#D0D656] text-[#030303] text-xs font-mono font-semibold hover:bg-[#ADD2B7]">origolabs.in ↗</a>
+              <a href="https://github.com/Artyfowl1710/indra_Origo-Labs" target="_blank" rel="noopener noreferrer" data-cursor="REPO" class="magnetic px-4 py-2.5 rounded-full border border-white/25 text-xs font-mono hover:bg-white hover:text-[#030303]">GitHub</a>
+              <a href="https://artyfowl1710.github.io/indra_Origo-Labs/" target="_blank" rel="noopener noreferrer" class="magnetic px-4 py-2.5 rounded-full border border-white/25 text-xs font-mono hover:bg-white hover:text-[#030303]">Handbook</a>
+              <a href="https://youtu.be/VaGPMDl_C1Q" target="_blank" rel="noopener noreferrer" data-cursor="DEMO" class="magnetic px-4 py-2.5 rounded-full bg-[#D5200F] text-white text-xs font-mono hover:bg-white hover:text-[#030303]">3-Min Demo ▶</a>
+            </div>
+          </div>
+
+          <!-- Interactive Pipeline Stepper + Terminal-Bench 2.0 Chart -->
+          <div class="grid lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="text-[11px] font-mono uppercase tracking-widest text-white/50">Inspect Execution Pipeline (Click Stage)</div>
+              <div class="grid sm:grid-cols-2 gap-2.5" id="indra-stage-buttons">
+                <button type="button" data-stage="index" class="stage-btn text-left p-4 rounded-2xl bg-white/12 border border-[#D0D656] transition">
+                  <div class="text-[10px] font-mono text-[#D0D656]">STAGE 01</div>
+                  <div class="font-display font-bold text-sm mt-0.5">Local Project Index</div>
+                </button>
+                <button type="button" data-stage="router" class="stage-btn text-left p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-white/30 transition">
+                  <div class="text-[10px] font-mono text-white/50">STAGE 02</div>
+                  <div class="font-display font-bold text-sm mt-0.5">Model &amp; vLLM Router</div>
+                </button>
+                <button type="button" data-stage="gate" class="stage-btn text-left p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-white/30 transition">
+                  <div class="text-[10px] font-mono text-white/50">STAGE 03</div>
+                  <div class="font-display font-bold text-sm mt-0.5">Human Gate &amp; Diffs</div>
+                </button>
+                <button type="button" data-stage="audit" class="stage-btn text-left p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-white/30 transition">
+                  <div class="text-[10px] font-mono text-white/50">STAGE 04</div>
+                  <div class="font-display font-bold text-sm mt-0.5">Docker &amp; Signed Audit</div>
+                </button>
+              </div>
+              <div id="indra-stage-detail" class="rounded-2xl bg-[#101215] border border-white/10 p-5 text-sm text-white/80 leading-relaxed"></div>
+            </div>
+
+            <div class="lg:col-span-5 rounded-2xl bg-[#101215] border border-white/10 p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono text-white/85">Terminal-Bench 2.0 (Stage 2)</span>
+                <span class="text-xs font-mono text-[#D0D656]">+10.0 pts</span>
+              </div>
+              <div class="relative h-44">
+                <canvas id="indra-chart"></canvas>
+              </div>
+              <div class="space-y-1.5 text-xs font-mono text-white/65 border-t border-white/10 pt-3">
+                <div>Harbor v0.28.0 · 10-task Stage 2 run on free-tier model</div>
+                <div class="text-[#ADD2B7]">Solved 2/3 hard tasks: fix-code-vulnerability, configure-git-webserver</div>
+                <div>FOSS United manifest published for multi-PC install validation</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 / PATHWISE SAFE RL (IEEE TPS Q1 UNDER REVIEW) -->
+      <section id="saferl" class="scroll-mt-20 reveal space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#030303]/15 pb-6">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#2472E0] text-white font-semibold">IEEE TPS (Q1) · UNDER REVIEW</span>
+              <span class="text-[#26604E] uppercase tracking-widest">03 / First-Author Safe Control</span>
+            </div>
+            <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-[#030303] leading-[1.03]">
+              Pathwise Safe RL under <span class="font-serif italic font-normal text-[#2472E0]">Polyhedral Constraints</span>
+            </h2>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" data-feeder="jpl" class="feeder-btn px-4 py-2 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition">JPL ACN-Data</button>
+            <button type="button" data-feeder="caltech" class="feeder-btn px-4 py-2 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">Caltech ACN-Data</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+          <div class="lg:col-span-7 rounded-3xl bg-[#26604E] text-[#EFEDE5] p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div class="space-y-4">
+              <div class="text-xs font-mono uppercase tracking-wider text-[#ADD2B7]">Submitted Oct 2026 · IEEE 33-Bus Feeder</div>
+              <p class="text-sm sm:text-base text-[#EFEDE5]/90 leading-relaxed">
+                Safe reinforcement learning controller for EV charging combining a physics-informed residual world model, adaptive conformal safety margins, and differentiable safety projection onto non-smooth polyhedral grid constraints.
+              </p>
+              <div class="grid sm:grid-cols-3 gap-3 pt-2">
+                <div class="rounded-2xl bg-[#030303]/25 p-4 border border-white/10">
+                  <div class="text-[10px] font-mono text-[#ADD2B7]">WORLD MODEL</div>
+                  <div class="text-sm font-semibold mt-1">Analytical AC Flow + Residual Dynamics</div>
+                </div>
+                <div class="rounded-2xl bg-[#030303]/25 p-4 border border-white/10">
+                  <div class="text-[10px] font-mono text-[#ADD2B7]">CERTIFICATION</div>
+                  <div class="text-sm font-semibold mt-1">Adaptive Conformal Safety Margins</div>
+                </div>
+                <div class="rounded-2xl bg-[#030303]/25 p-4 border border-white/10">
+                  <div class="text-[10px] font-mono text-[#ADD2B7]">ENFORCEMENT</div>
+                  <div class="text-sm font-semibold mt-1">Differentiable QP Safety Projection</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/15 text-xs font-mono">
+              <span>Extended at IIITDM Kancheepuram (Prof. Rajesh Kolluri) with FedProx V2G personalization</span>
+              <button id="copy-saferl-bib" type="button" class="px-3.5 py-1.5 rounded-full bg-[#D0D656] text-[#030303] font-semibold hover:bg-[#ADD2B7] transition">Copy BibTeX</button>
+            </div>
+          </div>
+
+          <div id="feeder-panel" class="lg:col-span-5 rounded-3xl bg-[#E3DFD2]/80 border border-[#030303]/15 p-6 sm:p-8 flex flex-col justify-between gap-6"></div>
+        </div>
+      </section>
+
+      <!-- 04 / UPSTREAM OPEN SOURCE & EXPERIENCE LEDGER -->
+      <section id="upstream" class="scroll-mt-20 reveal space-y-12">
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div class="text-xs font-mono uppercase tracking-widest text-[#26604E]">04 / Upstream Open Source</div>
+              <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-[#030303] mt-1">Pull Request Ledger</h2>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-pr-filter="all" class="pr-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition">All</button>
+              <button type="button" data-pr-filter="merged" class="pr-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">Merged (3)</button>
+              <button type="button" data-pr-filter="open" class="pr-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">Open (5 across 4 repos)</button>
+            </div>
+          </div>
+
+          <div id="pr-ledger" class="divide-y divide-[#030303]/15 border-y border-[#030303]/15"></div>
+        </div>
+
+        <!-- Research & Industry Experience -->
+        <div class="space-y-6">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#26604E]">Research &amp; Industry Appointments</div>
+          <div class="divide-y divide-[#030303]/15 border-y border-[#030303]/15">
+            <article class="ledger-row py-6 grid md:grid-cols-12 gap-3">
+              <div class="md:col-span-3 font-mono text-xs text-[#26604E]">Sep 2026 - Present</div>
+              <div class="md:col-span-9 space-y-1.5">
+                <div class="flex flex-wrap justify-between gap-2">
+                  <h3 class="font-display font-bold text-xl">Research Intern, IIITDM Kancheepuram</h3>
+                  <span class="font-mono text-xs text-[#030303]/60">Prof. Rajesh Kolluri</span>
+                </div>
+                <p class="text-sm text-[#030303]/80 leading-relaxed">Developing a differentiable residual-Dyna world model for safe vehicle-to-grid (V2G) control combining analytical AC power flow, learned residual dynamics, QP safety projection, and FedProx personalization.</p>
+              </div>
+            </article>
+            <article class="ledger-row py-6 grid md:grid-cols-12 gap-3">
+              <div class="md:col-span-3 font-mono text-xs text-[#26604E]">Sep 2026 - Present</div>
+              <div class="md:col-span-9 space-y-1.5">
+                <div class="flex flex-wrap justify-between gap-2">
+                  <h3 class="font-display font-bold text-xl">Research Intern, IIT Jodhpur</h3>
+                  <span class="font-mono text-xs text-[#030303]/60">Prof. Deeksha Varshney</span>
+                </div>
+                <p class="text-sm text-[#030303]/80 leading-relaxed">Equal contributor on hypothesis design, experiments, and evaluation of multilingual distilled small language models extending Microsoft's Phi family.</p>
+              </div>
+            </article>
+            <article class="ledger-row py-6 grid md:grid-cols-12 gap-3">
+              <div class="md:col-span-3 font-mono text-xs text-[#030303]/55">2025</div>
+              <div class="md:col-span-9 space-y-1.5">
+                <div class="flex flex-wrap justify-between gap-2">
+                  <h3 class="font-display font-bold text-xl">AI/ML Intern, Daten &amp; Wissen Pvt. Ltd.</h3>
+                  <span class="font-mono text-xs text-[#030303]/60">Thane, India</span>
+                </div>
+                <p class="text-sm text-[#030303]/80 leading-relaxed">Fine-tuned PaddleOCR for license-plate detection and recognition (~88% end-to-end accuracy on 1,000 test images). Improved robustness on degraded inputs, benchmarked U-Net, SAM, and ResNet, and ran Optuna hyperparameter sweeps.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 / EXPANDABLE SYSTEMS ARCHIVE -->
+      <section id="archive" class="scroll-mt-20 reveal space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-widest text-[#26604E]">05 / Systems &amp; ML Archive</div>
+            <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-[#030303] mt-1">
+              Selected <span class="font-serif italic font-normal text-[#26604E]">Builds</span>
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-proj-filter="all" class="proj-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition">All (7)</button>
+            <button type="button" data-proj-filter="agents" class="proj-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">Agents</button>
+            <button type="button" data-proj-filter="ml" class="proj-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">ML &amp; Vision</button>
+            <button type="button" data-proj-filter="hackathons" class="proj-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition">Hackathons</button>
+          </div>
+        </div>
+
+        <div id="archive-list" class="divide-y divide-[#030303]/15 border-y border-[#030303]/15"></div>
+
+        <!-- Compact Factual Credentials Strip -->
+        <div class="grid md:grid-cols-3 gap-6 pt-4 text-xs leading-relaxed">
+          <div class="space-y-1.5">
+            <div class="font-mono uppercase tracking-wider text-[#26604E] font-semibold">Core Toolchain</div>
+            <p class="text-[#030303]/80">Python, C/C++, CUDA, TypeScript, Java, SQL · PyTorch, Triton, cuBLAS, vLLM, Hugging Face, LoRA/PEFT, 4-bit quantization, ONNX Runtime, LangGraph, FastAPI, Docker, Playwright.</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-mono uppercase tracking-wider text-[#26604E] font-semibold">Competitions</div>
+            <p class="text-[#030303]/80">Kaggle IMAGINE MEG Decoding (Rank 47/176) · Meta Global AI Developer Hackathon (Indra) · Smart India Hackathon 2026 (SPIT internal rounds) · Amazon ML Challenge (concurrent multi-LLM entity resolution).</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-mono uppercase tracking-wider text-[#26604E] font-semibold">Leadership &amp; Certs</div>
+            <p class="text-[#030303]/80">SPIT Chess Champion (FIDE 1700) · JPMC Agastya mentor · 100+ LeetCode solved · Hugging Face Agents &amp; NLP, NVIDIA DLI Agentic AI, Google Cloud ML APIs, Fortinet NSE 1-3.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- EDITORIAL FOOTER -->
+    <footer class="bg-[#030303] text-[#EFEDE5] mt-8">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20 space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div class="space-y-2">
+            <div class="text-xs font-mono uppercase tracking-widest text-[#D0D656]">Direct Contact</div>
+            <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight">
+              Mihir Khatri <span class="font-serif italic font-normal text-[#ADD2B7]">/ Mumbai</span>
+            </h2>
+          </div>
+          <button id="copy-email-footer" type="button" data-cursor="COPY" class="magnetic inline-flex items-center gap-3 px-6 py-3.5 rounded-full bg-[#D0D656] text-[#030303] font-mono text-xs sm:text-sm font-semibold hover:bg-[#ADD2B7] w-fit">
+            <span>khatrimihir672@gmail.com</span>
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="border-t border-white/15 pt-6 flex flex-col sm:flex-row justify-between gap-4 text-xs font-mono text-white/60">
+          <div>Sardar Patel Institute of Technology (SPIT), University of Mumbai · B.Tech CSE (Expected Aug 2028)</div>
+          <div class="flex flex-wrap gap-4">
+            <a href="https://github.com/Artyfowl1710" target="_blank" rel="noopener noreferrer" class="hover:text-[#D0D656] transition">GitHub</a>
+            <a href="https://x.com/theeternity1710" target="_blank" rel="noopener noreferrer" class="hover:text-[#D0D656] transition">X (@theeternity1710)</a>
+            <a href="https://www.linkedin.com/in/mihir-khatri-bbb57a37a/" target="_blank" rel="noopener noreferrer" class="hover:text-[#D0D656] transition">LinkedIn</a>
+            <a href="https://orcid.org/0009-0004-9166-6891" target="_blank" rel="noopener noreferrer" class="hover:text-[#D0D656] transition">ORCID</a>
+            <a href="https://www.kaggle.com/mihirkhatri1710" target="_blank" rel="noopener noreferrer" class="hover:text-[#D0D656] transition">Kaggle</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- COMMAND PALETTE -->
+  <div id="cmd-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-[#030303]/70 backdrop-blur-md">
+    <div class="w-full max-w-lg rounded-3xl border border-[#030303]/20 bg-[#EFEDE5] text-[#030303] shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-[#030303]/12">
+        <i data-lucide="search" class="w-4 h-4 text-[#26604E]"></i>
+        <input id="cmd-input" type="text" placeholder="Jump to Ro-SVD lab, Indra, Safe RL, PRs, or copy email..." class="w-full bg-transparent text-sm text-[#030303] placeholder-[#030303]/45 focus:outline-none" />
+        <button id="cmd-close-btn" type="button" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#030303] text-[#EFEDE5]">ESC</button>
+      </div>
+      <div id="cmd-results" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-4 opacity-0 pointer-events-none transition-all duration-200 px-5 py-3 rounded-full bg-[#030303] text-[#D0D656] text-xs font-mono shadow-2xl"></div>
+
+  <script>
+    // ---------- REAL PAPER DATA: RO-SVD (TABLE I) ----------
+    const ROSVD_CONFIGS = [
+      { id: 'C1', T: 1024, w: 256, tau: 0.95, ranks: '96/80/64', n: '101 (11)', cfac: 1.25, dStd: 0.0090, dRo: 0.0054, ci: '[-0.0212, +0.0302]' },
+      { id: 'C2', T: 1024, w: 128, tau: 0.92, ranks: '96/80/64', n: '101 (11)', cfac: 1.33, dStd: 0.0164, dRo: 0.0074, ci: '[-0.0196, +0.0313]' },
+      { id: 'C3', T: 2000, w: 256, tau: 0.92, ranks: '96/80/64', n: '160 (16)', cfac: 1.40, dStd: 0.0289, dRo: 0.0214, ci: '[+0.0047, +0.0428]' },
+      { id: 'C4', T: 2000, w: 128, tau: 0.90, ranks: '112/96/80', n: '160 (16)', cfac: 1.23, dStd: 0.0139, dRo: 0.0081, ci: '[-0.0066, +0.0270]' },
+      { id: 'C5', T: 2000, w: 64, tau: 0.88, ranks: '112/96/80', n: '160 (16)', cfac: 1.24, dStd: 0.0233, dRo: 0.0176, ci: '[+0.0006, +0.0387]' },
+      { id: 'C6', T: 3000, w: 128, tau: 0.90, ranks: '112/96/80', n: '160 (16)', cfac: 1.26, dStd: -0.0031, dRo: 0.0017, ci: '[-0.0120, +0.0143]' },
+      { id: 'C7', T: 3000, w: 64, tau: 0.88, ranks: '112/96/80', n: '160 (16)', cfac: 1.27, dStd: 0.0070, dRo: 0.0027, ci: '[-0.0112, +0.0160]' },
+      { id: 'C8', T: 4000, w: 128, tau: 0.92, ranks: '112/96/80', n: '160 (16)', cfac: 1.27, dStd: 0.0125, dRo: 0.0085, ci: '[-0.0085, +0.0228]' },
+      { id: 'C9', T: 4000, w: 64, tau: 0.88, ranks: '112/96/80', n: '160 (16)', cfac: 1.28, dStd: 0.0172, dRo: 0.0081, ci: '[-0.0081, +0.0217]' },
+      { id: 'C10', T: 4000, w: 64, tau: 0.85, ranks: '96/80/64', n: '160 (16)', cfac: 1.53, dStd: 0.0188, dRo: 0.0080, ci: '[-0.0076, +0.0211]' },
+      { id: 'C11', T: 4000, w: 32, tau: 0.85, ranks: '96/80/64', n: '57 (6)', cfac: 1.54, dStd: 0.0220, dRo: 0.0256, ci: '[+0.0102, +0.0432]' }
+    ];
+
+    const INDRA_STAGES = {
+      index: 'Project-scoped local document indexing and retrieval running natively on Windows x64. Context stays inside your selected workspace folder unless explicitly sent to a configured hosted provider.',
+      router: 'Connects seamlessly to hosted APIs or local inference servers (Ollama, llama.cpp, vLLM) with token and cost tracking, plus an optional launcher that verifies signed local model bundles before booting vLLM.',
+      gate: 'Every file edit or tool call passes through a human-reviewed approval gate with inspectable diffs, so agents never mutate project files silently.',
+      audit: 'Runs risky commands inside local Docker Desktop containers and writes signed activity and audit records alongside saved test logs. Ships as both Windows x64 installer and portable build.'
+    };
+
+    const FEEDERS = {
+      jpl: {
+        name: 'JPL ACN-Data (IEEE 33-Bus)',
+        saving: '4.6% - 5.5%',
+        violations: '0 AC Violations',
+        note: 'Cost reduction relative to a tuned reference controller across evaluated JPL EV-charging episodes with zero AC voltage or thermal violations in reported learned-policy runs.'
+      },
+      caltech: {
+        name: 'Caltech ACN-Data (IEEE 33-Bus)',
+        saving: '1.0% - 1.9%',
+        violations: '0 AC Violations',
+        note: 'Consistent cost reduction against the tuned reference on Caltech campus charging demand while maintaining zero AC operational violations under non-smooth polyhedral constraints.'
+      }
+    };
+
+    const PRS = [
+      { repo: 'GitNexus', pr: '#4164', status: 'merged', domain: 'Developer Tooling', note: 'Merged upstream pull request.' },
+      { repo: 'PostHog Python', pr: '#1261', status: 'merged', domain: 'Analytics SDK', note: 'Merged upstream pull request to PostHog Python client.' },
+      { repo: 'CVXPY', pr: '#3630', status: 'merged', domain: 'Convex Optimization', note: 'Merged upstream pull request to CVXPY.' },
+      { repo: 'ML4SCI', pr: 'Open PR', status: 'open', domain: 'Scientific ML', note: 'Active upstream pull request under review.' },
+      { repo: 'Qdrant FastEmbed', pr: 'Open PR', status: 'open', domain: 'Vector Embeddings', note: 'Active upstream pull request to FastEmbed.' },
+      { repo: 'OpenVINO GenAI', pr: 'Open PR', status: 'open', domain: 'Inference Runtime', note: 'Active upstream pull request to OpenVINO GenAI.' },
+      { repo: 'FurlPay', pr: 'Open PR', status: 'open', domain: 'Open Source', note: 'Active upstream contribution (part of 5 open PRs across 4 repos).' }
+    ];
+
+    const ARCHIVE = [
+      {
+        id: 'sentinel',
+        name: 'Sentinel',
+        year: '2026',
+        category: 'agents',
+        summary: 'Multi-agent LLM red-teaming harness across text, image, and video probes.',
+        detail: 'Built with LangGraph, OpenRouter, and NVIDIA NIM probing five attack categories across modalities, evaluated with McNemar and Wilcoxon statistical tests.',
+        stack: 'LangGraph · OpenRouter · NVIDIA NIM · Statistical Testing',
+        url: 'https://github.com/Artyfowl1710'
+      },
+      {
+        id: 'zenso',
+        name: 'ZENSO',
+        year: '2026',
+        category: 'ml',
+        summary: 'Video-engagement modeling with sparse-frame sampling (Pearson r > 0.99, 7.5x speedup).',
+        detail: 'Lead ML Developer. Ablation showed Pearson r > 0.99 using 16 frames compared to full density while cutting inference latency by 7.5x.',
+        stack: 'PyTorch · LangGraph · FastAPI · Video ML',
+        url: 'https://github.com/Artyfowl1710'
+      },
+      {
+        id: 'skillflow',
+        name: 'SkillFlow AI',
+        year: '2026',
+        category: 'hackathons',
+        summary: 'Agentic peer skill-bartering platform for the JPMC Agastya Foundation.',
+        detail: 'Autonomous matching between learners and mentors without manual moderation.',
+        stack: 'TypeScript · FastAPI · Agentic Matching',
+        url: 'https://github.com/Artyfowl1710/skill-flow'
+      },
+      {
+        id: 'civicflow',
+        name: 'CivicFlow / FAR AWAY',
+        year: '2026',
+        category: 'agents',
+        summary: 'Agentic form discovery and browser automation stack.',
+        detail: 'Parses target web form schemas and generates Playwright and Selenium automation to autofill from a structured user profile.',
+        stack: 'LangGraph · Playwright · Selenium',
+        url: 'https://github.com/Artyfowl1710'
+      },
+      {
+        id: 'setu',
+        name: 'Setu',
+        year: '2025',
+        category: 'hackathons',
+        summary: 'Offline Bluetooth-mesh SOS messaging application.',
+        detail: 'Peer-to-peer emergency messaging over Bluetooth mesh without cellular or Wi-Fi infrastructure.',
+        stack: 'Kotlin · Bluetooth Mesh · Android',
+        url: 'https://github.com/Artyfowl1710/bitchat_setu'
+      },
+      {
+        id: 'mineguard',
+        name: 'Mineguard',
+        year: '2025',
+        category: 'ml',
+        summary: 'YOLO-based safety-critical rockfall detection.',
+        detail: 'Trained on limited annotated datasets with precision-recall evaluation across IoU thresholds.',
+        stack: 'YOLO · Computer Vision · PyTorch',
+        url: 'https://github.com/Artyfowl1710/mineguard'
+      },
+      {
+        id: 'transformer',
+        name: 'Transformer From Scratch',
+        year: '2025',
+        category: 'ml',
+        summary: 'First-principles PyTorch decoder implementation.',
+        detail: 'Multi-head self-attention, causal masking, positional encoding, and autoregressive decoding implemented cleanly from scratch.',
+        stack: 'PyTorch · Attention Mechanics',
+        url: 'https://github.com/Artyfowl1710'
+      }
+    ];
+
+    const CMD_ITEMS = [
+      { label: '01 / Ro-SVD Interactive Lab (RAIT Accepted)', hint: 'Research', action: () => scrollToSection('#rosvd') },
+      { label: '02 / Indra (Origo Labs) Workstation', hint: 'System', action: () => scrollToSection('#indra') },
+      { label: '03 / Pathwise Safe RL (IEEE TPS Q1)', hint: 'Paper', action: () => scrollToSection('#saferl') },
+      { label: '04 / Upstream PR Ledger & Experience', hint: 'OSS', action: () => scrollToSection('#upstream') },
+      { label: '05 / Systems & ML Archive', hint: 'Builds', action: () => scrollToSection('#archive') },
+      { label: 'Copy Email (khatrimihir672@gmail.com)', hint: 'Action', action: () => copyText('khatrimihir672@gmail.com', 'Email copied: khatrimihir672@gmail.com') },
+      { label: 'Open GitHub (@Artyfowl1710)', hint: 'Link', action: () => window.open('https://github.com/Artyfowl1710', '_blank', 'noopener') },
+      { label: 'Open X (@theeternity1710)', hint: 'Link', action: () => window.open('https://x.com/theeternity1710', '_blank', 'noopener') },
+      { label: 'Open Indra Website (origolabs.in)', hint: 'Link', action: () => window.open('https://www.origolabs.in/', '_blank', 'noopener') }
+    ];
+
+    // ---------- HELPERS ----------
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-4');
+      }, 2400);
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+      } else {
+        fallbackCopy(text, msg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function scrollToSection(sel) {
+      closeCmd();
+      const target = document.querySelector(sel);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ---------- RO-SVD EXACT STORAGE EQUATIONS (EQ. 3 & 4) ----------
+    // Qwen2.5-7B-Instruct: L = 28, H_kv = 4, d = 128, s_elem = 2 bytes
+    // Depth zones: 0..8 (9 layers -> rE), 9..18 (10 layers -> rM), 19..27 (9 layers -> rL)
+    function computeRoSVDStorage(T, w, ranks) {
+      const L = 28, Hkv = 4, d = 128, selem = 2;
+      const mFullBytes = 2 * L * Hkv * d * T * selem;
+      const Th = Math.max(0, T - w);
+      let mFacBytes = 0;
+      if (Th === 0) {
+        mFacBytes = mFullBytes;
+      } else {
+        const zoneCounts = [9, 10, 9];
+        let layerSum = 0;
+        for (let z = 0; z < 3; z++) {
+          const r = Math.min(ranks[z], d, Th);
+          layerSum += zoneCounts[z] * (r * (Th + 1 + d) + w * d);
+        }
+        mFacBytes = 2 * Hkv * selem * layerSum;
+      }
+      const mFullMiB = mFullBytes / (1024 * 1024);
+      const mFacMiB = mFacBytes / (1024 * 1024);
+      const ratio = mFullBytes / Math.max(1, mFacBytes);
+      return { mFullMiB, mFacMiB, ratio };
+    }
+
+    let calcState = { T: 4000, w: 64, ranks: [96, 80, 64] };
+    let curveChart = null;
+
+    function updateStorageCalculator() {
+      const { T, w, ranks } = calcState;
+      const res = computeRoSVDStorage(T, w, ranks);
+      document.getElementById('calc-T-val').textContent = `${T} tokens`;
+      document.getElementById('calc-w-val').textContent = `${w} tokens`;
+      document.getElementById('out-mfull').textContent = `${res.mFullMiB.toFixed(1)} MiB`;
+      document.getElementById('out-mfac').textContent = `${res.mFacMiB.toFixed(1)} MiB`;
+      document.getElementById('out-ratio').textContent = `${res.ratio.toFixed(2)}x`;
+
+      // Compute exact break-even T where M_fac < M_full
+      let be = 'N/A';
+      for (let t = w + 1; t <= 4096; t++) {
+        if (computeRoSVDStorage(t, w, ranks).ratio > 1.0) {
+          be = `${t} tok`;
+          break;
+        }
+      }
+      document.getElementById('calc-breakeven').textContent = `Break-even: ${be}`;
+
+      if (curveChart) {
+        const ts = [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 6000, 8000];
+        curveChart.data.datasets[0].data = ts.map(t => Number(computeRoSVDStorage(t, w, [112, 96, 80]).ratio.toFixed(3)));
+        curveChart.data.datasets[1].data = ts.map(t => Number(computeRoSVDStorage(t, w, [96, 80, 64]).ratio.toFixed(3)));
+        curveChart.data.datasets[2].data = ts.map(t => Number(computeRoSVDStorage(t, w, [80, 64, 48]).ratio.toFixed(3)));
+        curveChart.update();
+      }
+    }
+
+    // ---------- CHARTS ----------
+    function initCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      const cfgCtx = document.getElementById('rosvd-configs-chart');
+      if (cfgCtx) {
+        new Chart(cfgCtx, {
+          type: 'bar',
+          data: {
+            labels: ROSVD_CONFIGS.map(c => c.id),
+            datasets: [
+              {
+                label: 'C_fac Ratio (x)',
+                data: ROSVD_CONFIGS.map(c => c.cfac),
+                backgroundColor: ROSVD_CONFIGS.map(c => c.id === 'C10' ? '#26604E' : (c.id === 'C11' ? '#2472E0' : 'rgba(3, 3, 3, 0.78)')),
+                borderRadius: 6,
+                yAxisID: 'y'
+              },
+              {
+                label: 'ΔRo-SVD ROUGE-L',
+                type: 'line',
+                data: ROSVD_CONFIGS.map(c => c.dRo),
+                borderColor: '#D5200F',
+                backgroundColor: '#D5200F',
+                tension: 0.25,
+                pointRadius: 4,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (evt, elements) => {
+              if (!elements.length) return;
+              const cfg = ROSVD_CONFIGS[elements[0].index];
+              document.getElementById('config-inspector').innerHTML =
+                `<span><strong>${cfg.id}:</strong> T=${cfg.T}, w=${cfg.w}, tau=${cfg.tau}, ranks ${cfg.ranks}, n=${cfg.n}, C_fac=${cfg.cfac}x, ΔStd=${cfg.dStd >= 0 ? '+' : ''}${cfg.dStd.toFixed(4)}, ΔRo-SVD=${cfg.dRo >= 0 ? '+' : ''}${cfg.dRo.toFixed(4)} (95% CI ${cfg.ci})</span>`;
+            },
+            plugins: {
+              legend: { labels: { color: '#030303', font: { family: 'JetBrains Mono', size: 10 } } }
+            },
+            scales: {
+              y: {
+                min: 1.0, max: 1.7,
+                grid: { color: 'rgba(3,3,3,0.08)' },
+                ticks: { color: '#030303', font: { family: 'JetBrains Mono', size: 10 }, callback: v => v + 'x' }
+              },
+              y1: {
+                position: 'right',
+                min: -0.01, max: 0.035,
+                grid: { display: false },
+                ticks: { color: '#D5200F', font: { family: 'JetBrains Mono', size: 10 } }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { color: '#030303', font: { family: 'JetBrains Mono', size: 10 } }
+              }
+            }
+          }
+        });
+      }
+
+      const curveCtx = document.getElementById('rosvd-curve-chart');
+      if (curveCtx) {
+        const ts = [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 6000, 8000];
+        curveChart = new Chart(curveCtx, {
+          type: 'line',
+          data: {
+            labels: ts.map(String),
+            datasets: [
+              { label: '112/96/80', data: ts.map(t => Number(computeRoSVDStorage(t, calcState.w, [112, 96, 80]).ratio.toFixed(3))), borderColor: '#030303', tension: 0.3, borderWidth: 2, pointRadius: 2 },
+              { label: '96/80/64', data: ts.map(t => Number(computeRoSVDStorage(t, calcState.w, [96, 80, 64]).ratio.toFixed(3))), borderColor: '#26604E', tension: 0.3, borderWidth: 2.5, pointRadius: 3 },
+              { label: '80/64/48', data: ts.map(t => Number(computeRoSVDStorage(t, calcState.w, [80, 64, 48]).ratio.toFixed(3))), borderColor: '#2472E0', tension: 0.3, borderWidth: 2, pointRadius: 2 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#030303', font: { family: 'JetBrains Mono', size: 10 } } } },
+            scales: {
+              y: { min: 0.9, max: 2.1, grid: { color: 'rgba(3,3,3,0.08)' }, ticks: { color: '#030303', font: { family: 'JetBrains Mono', size: 10 }, callback: v => v + 'x' } },
+              x: { grid: { display: false }, ticks: { color: '#030303', font: { family: 'JetBrains Mono', size: 10 } } }
+            }
+          }
+        });
+      }
+
+      const indraCtx = document.getElementById('indra-chart');
+      if (indraCtx) {
+        new Chart(indraCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Indra (Stage 2)', 'Baseline'],
+            datasets: [{
+              data: [50.0, 40.0],
+              backgroundColor: ['#D0D656', 'rgba(239, 237, 229, 0.26)'],
+              borderRadius: 8,
+              barThickness: 28
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#EFEDE5', font: { family: 'JetBrains Mono', size: 10 }, callback: v => v + '%' } },
+              y: { grid: { display: false }, ticks: { color: '#EFEDE5', font: { family: 'JetBrains Mono', size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    // ---------- RENDERERS ----------
+    function renderIndraStage(key) {
+      document.getElementById('indra-stage-detail').textContent = INDRA_STAGES[key] || INDRA_STAGES.index;
+      document.querySelectorAll('.stage-btn').forEach(btn => {
+        const active = btn.dataset.stage === key;
+        btn.className = active
+          ? 'stage-btn text-left p-4 rounded-2xl bg-white/12 border border-[#D0D656] transition'
+          : 'stage-btn text-left p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-white/30 transition';
+      });
+    }
+
+    function renderFeeder(key) {
+      const f = FEEDERS[key] || FEEDERS.jpl;
+      document.getElementById('feeder-panel').innerHTML = `
+        <div class="space-y-4">
+          <div class="text-xs font-mono uppercase tracking-wider text-[#26604E]">${f.name}</div>
+          <div>
+            <div class="font-display font-extrabold text-4xl sm:text-5xl text-[#030303]">${f.saving}</div>
+            <div class="text-xs font-mono text-[#030303]/65 mt-1">Charging cost reduction vs. tuned reference</div>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#D0D656] text-[#030303] text-xs font-mono font-semibold">
+            <span>${f.violations}</span>
+          </div>
+          <p class="text-sm text-[#030303]/80 leading-relaxed">${f.note}</p>
+        </div>
+        <div class="text-[11px] font-mono text-[#030303]/55 pt-4 border-t border-[#030303]/12">
+          Evaluated on IEEE 33-bus distribution feeder · First Author
+        </div>
+      `;
+      document.querySelectorAll('.feeder-btn').forEach(btn => {
+        const active = btn.dataset.feeder === key;
+        btn.className = active
+          ? 'feeder-btn px-4 py-2 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition'
+          : 'feeder-btn px-4 py-2 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition';
+      });
+    }
+
+    function renderPrLedger(filter) {
+      const items = filter === 'all' ? PRS : PRS.filter(p => p.status === filter);
+      document.getElementById('pr-ledger').innerHTML = items.map(pr => {
+        const isMerged = pr.status === 'merged';
+        return `
+          <div class="ledger-row py-4 grid sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-3 font-display font-bold text-base">${pr.repo}</div>
+            <div class="sm:col-span-2 font-mono text-xs text-[#26604E]">${pr.pr}</div>
+            <div class="sm:col-span-5 text-xs sm:text-sm text-[#030303]/75">${pr.note}</div>
+            <div class="sm:col-span-2 sm:text-right">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase font-semibold ${isMerged ? 'bg-[#030303] text-[#D0D656]' : 'bg-[#ADD2B7] text-[#030303]'}">${pr.status}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.querySelectorAll('.pr-filter-btn').forEach(btn => {
+        const active = btn.dataset.prFilter === filter;
+        btn.className = active
+          ? 'pr-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition'
+          : 'pr-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition';
+      });
+    }
+
+    const openArchive = {};
+    let currentProjFilter = 'all';
+    function renderArchive(filter) {
+      const items = filter === 'all' ? ARCHIVE : ARCHIVE.filter(a => a.category === filter);
+      document.getElementById('archive-list').innerHTML = items.map(a => {
+        const expanded = !!openArchive[a.id];
+        return `
+          <div class="ledger-row py-5">
+            <button type="button" data-archive-id="${a.id}" class="w-full text-left grid md:grid-cols-12 gap-2 items-center">
+              <div class="md:col-span-1 font-mono text-xs text-[#030303]/50">${a.year}</div>
+              <div class="md:col-span-3 font-display font-bold text-xl text-[#030303]">${a.name}</div>
+              <div class="md:col-span-7 text-sm text-[#030303]/75">${a.summary}</div>
+              <div class="md:col-span-1 md:text-right font-mono text-xs text-[#26604E]">${expanded ? '[-]' : '[+]'}</div>
+            </button>
+            ${expanded ? `
+              <div class="mt-4 md:pl-[8.33%] pr-4 space-y-3">
+                <p class="text-sm text-[#030303]/85 leading-relaxed max-w-3xl">${a.detail}</p>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <span class="text-xs font-mono text-[#030303]/60">${a.stack}</span>
+                  <a href="${a.url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-[#030303] text-[#EFEDE5] text-xs font-mono hover:bg-[#26604E] transition">View on GitHub ↗</a>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      document.querySelectorAll('.proj-filter-btn').forEach(btn => {
+        const active = btn.dataset.projFilter === filter;
+        btn.className = active
+          ? 'proj-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition'
+          : 'proj-filter-btn px-3.5 py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition';
+      });
+    }
+
+    // ---------- COMMAND PALETTE ----------
+    let cmdIdx = 0;
+    let cmdFiltered = [...CMD_ITEMS];
+    function openCmd() {
+      document.getElementById('cmd-modal').classList.remove('hidden');
+      const input = document.getElementById('cmd-input');
+      input.value = '';
+      cmdIdx = 0;
+      renderCmdResults('');
+      setTimeout(() => input.focus(), 20);
+    }
+    function closeCmd() {
+      document.getElementById('cmd-modal').classList.add('hidden');
+    }
+    function renderCmdResults(q) {
+      const term = q.trim().toLowerCase();
+      cmdFiltered = term ? CMD_ITEMS.filter(i => i.label.toLowerCase().includes(term) || i.hint.toLowerCase().includes(term)) : [...CMD_ITEMS];
+      if (cmdIdx >= cmdFiltered.length) cmdIdx = 0;
+      const list = document.getElementById('cmd-results');
+      if (!cmdFiltered.length) {
+        list.innerHTML = '<div class="p-4 text-xs font-mono text-center text-[#030303]/50">No matches</div>';
+        return;
+      }
+      list.innerHTML = cmdFiltered.map((item, idx) => `
+        <button type="button" data-cmd-idx="${idx}" class="w-full flex items-center justify-between px-4 py-2.5 rounded-2xl text-left text-xs font-mono transition ${idx === cmdIdx ? 'bg-[#030303] text-[#D0D656]' : 'text-[#030303] hover:bg-[#030303]/10'}">
+          <span>${item.label}</span>
+          <span class="text-[10px] opacity-60 uppercase">${item.hint}</span>
+        </button>
+      `).join('');
+    }
+
+    // ---------- FLOW CANVAS ----------
+    let flowOn = true;
+    let flowRaf = null;
+    function initFlowCanvas() {
+      const canvas = document.getElementById('flow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, t = 0;
+      const ptr = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', e => {
+        ptr.tx = e.clientX / Math.max(1, w);
+        ptr.ty = e.clientY / Math.max(1, h);
+      });
+      const lines = [
+        { color: 'rgba(173, 210, 183, 0.50)', amp: 54, freq: 0.0021, speed: 0.010, yr: 0.22, lw: 1.6 },
+        { color: 'rgba(208, 214, 86, 0.42)', amp: 68, freq: 0.0017, speed: 0.008, yr: 0.46, lw: 2.0 },
+        { color: 'rgba(38, 96, 78, 0.18)', amp: 46, freq: 0.0025, speed: 0.012, yr: 0.70, lw: 1.4 }
+      ];
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        ptr.x += (ptr.tx - ptr.x) * 0.05;
+        ptr.y += (ptr.ty - ptr.y) * 0.05;
+        const sc = (window.scrollY || 0) * 0.0014;
+        lines.forEach((l, i) => {
+          ctx.beginPath();
+          const by = h * l.yr + (ptr.y - 0.5) * (36 + i * 16);
+          for (let x = -20; x <= w + 20; x += 26) {
+            const y = by + Math.sin(x * l.freq + t * l.speed + sc + i) * l.amp + Math.cos(x * l.freq * 1.6 - t * l.speed * 0.6 + ptr.x * 3) * (l.amp * 0.4);
+            if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = l.color;
+          ctx.lineWidth = l.lw;
+          ctx.stroke();
+        });
+        if (flowOn) { t += 1; flowRaf = requestAnimationFrame(draw); }
+      }
+      resize();
+      draw();
+      document.getElementById('flow-toggle').addEventListener('click', () => {
+        flowOn = !flowOn;
+        document.getElementById('flow-label').textContent = flowOn ? 'FLOW' : 'STILL';
+        document.getElementById('flow-dot').className = flowOn ? 'w-1.5 h-1.5 rounded-full bg-[#26604E]' : 'w-1.5 h-1.5 rounded-full bg-[#030303]/30';
+        if (flowRaf) cancelAnimationFrame(flowRaf);
+        if (flowOn) draw();
+      });
+    }
+
+    // ---------- CURSOR, CLOCK & SCROLL ----------
+    function initMotionAndClock() {
+      const clockEl = document.getElementById('ist-clock');
+      function updateClock() {
+        try {
+          const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+          clockEl.textContent = 'IST ' + fmt.format(new Date());
+        } catch (e) {
+          clockEl.textContent = 'MUMBAI';
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      const prog = document.getElementById('scroll-progress');
+      window.addEventListener('scroll', () => {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        prog.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+      }, { passive: true });
+
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add('visible'); obs.unobserve(en.target); }
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+      const dot = document.getElementById('cursor-dot');
+      const ring = document.getElementById('cursor-ring');
+      const label = document.getElementById('cursor-label');
+      if (dot && ring) {
+        let mx = -100, my = -100, rx = -100, ry = -100;
+        window.addEventListener('pointermove', e => {
+          mx = e.clientX; my = e.clientY;
+          dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+        });
+        function loop() {
+          rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+          ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+          requestAnimationFrame(loop);
+        }
+        loop();
+        document.addEventListener('pointerover', e => {
+          const el = e.target.closest('[data-cursor]');
+          if (el) { ring.classList.add('active'); label.textContent = el.dataset.cursor || ''; dot.style.opacity = '0'; }
+        });
+        document.addEventListener('pointerout', e => {
+          const el = e.target.closest('[data-cursor]');
+          if (el) { ring.classList.remove('active'); label.textContent = ''; dot.style.opacity = '1'; }
+        });
+      }
+
+      document.querySelectorAll('.magnetic').forEach(btn => {
+        btn.addEventListener('pointermove', e => {
+          const r = btn.getBoundingClientRect();
+          btn.style.transform = `translate(${(e.clientX - (r.left + r.width / 2)) * 0.14}px, ${(e.clientY - (r.top + r.height / 2)) * 0.14}px)`;
+        });
+        btn.addEventListener('pointerleave', () => { btn.style.transform = 'translate(0,0)'; });
+      });
+    }
+
+    // ---------- BOOT ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      initCharts();
+      updateStorageCalculator();
+      renderIndraStage('index');
+      renderFeeder('jpl');
+      renderPrLedger('all');
+      renderArchive('all');
+      initFlowCanvas();
+      initMotionAndClock();
+
+      // Ro-SVD calculator controls
+      document.getElementById('calc-T').addEventListener('input', e => {
+        calcState.T = Number(e.target.value);
+        updateStorageCalculator();
+      });
+      document.querySelectorAll('.w-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          calcState.w = Number(btn.dataset.w);
+          document.querySelectorAll('.w-btn').forEach(b => {
+            b.className = b === btn
+              ? 'w-btn py-1.5 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition'
+              : 'w-btn py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition';
+          });
+          updateStorageCalculator();
+        });
+      });
+      document.querySelectorAll('.rank-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          calcState.ranks = btn.dataset.ranks.split(',').map(Number);
+          document.querySelectorAll('.rank-btn').forEach(b => {
+            b.className = b === btn
+              ? 'rank-btn py-1.5 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition'
+              : 'rank-btn py-1.5 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition';
+          });
+          updateStorageCalculator();
+        });
+      });
+
+      // Ro-SVD right-side view switcher
+      document.querySelectorAll('.rosvd-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.rosvdView;
+          ['configs', 'curve', 'honesty'].forEach(v => {
+            document.getElementById('rosvd-view-' + v).classList.toggle('hidden', v !== target);
+          });
+          document.querySelectorAll('.rosvd-view-btn').forEach(b => {
+            b.className = b === btn
+              ? 'rosvd-view-btn px-4 py-2 rounded-full text-xs font-mono bg-[#030303] text-[#EFEDE5] font-semibold transition'
+              : 'rosvd-view-btn px-4 py-2 rounded-full text-xs font-mono border border-[#030303]/20 hover:bg-[#030303] hover:text-[#EFEDE5] transition';
+          });
+        });
+      });
+
+      // BibTeX buttons
+      document.getElementById('copy-rosvd-bib').addEventListener('click', () => {
+        copyText(`@inproceedings{khatri2026rosvd,\n  author={Mihir Khatri},\n  title={Ro-SVD: Position-Aware Low-Rank Compression of the KV Cache in Grouped-Query Attention Language Models},\n  booktitle={RAIT},\n  year={2026}\n}`, 'Ro-SVD BibTeX copied');
+      });
+      document.getElementById('copy-saferl-bib').addEventListener('click', () => {
+        copyText(`@article{khatri2026pathwise,\n  author={Mihir Khatri},\n  title={Pathwise Safe Reinforcement Learning under Non-Smooth Polyhedral Constraints},\n  journal={IEEE Transactions on Power Systems (Under Review)},\n  year={2026}\n}`, 'Pathwise Safe RL BibTeX copied');
+      });
+
+      // Indra stages
+      document.querySelectorAll('.stage-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderIndraStage(btn.dataset.stage));
+      });
+
+      // Feeder toggles
+      document.querySelectorAll('.feeder-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderFeeder(btn.dataset.feeder));
+      });
+
+      // PR filters
+      document.querySelectorAll('.pr-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderPrLedger(btn.dataset.prFilter));
+      });
+
+      // Archive filters & accordion
+      document.querySelectorAll('.proj-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentProjFilter = btn.dataset.projFilter;
+          renderArchive(currentProjFilter);
+        });
+      });
+      document.getElementById('archive-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-archive-id]');
+        if (!btn) return;
+        const id = btn.dataset.archiveId;
+        openArchive[id] = !openArchive[id];
+        renderArchive(currentProjFilter);
+      });
+
+      // Copy email
+      document.getElementById('copy-email-hero').addEventListener('click', () => copyText('khatrimihir672@gmail.com', 'Email copied: khatrimihir672@gmail.com'));
+      document.getElementById('copy-email-footer').addEventListener('click', () => copyText('khatrimihir672@gmail.com', 'Email copied: khatrimihir672@gmail.com'));
+
+      // Mobile menu
+      const mm = document.getElementById('mobile-menu');
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => mm.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => mm.classList.add('hidden')));
+
+      // Command palette
+      document.getElementById('cmd-open-btn').addEventListener('click', openCmd);
+      document.getElementById('cmd-close-btn').addEventListener('click', closeCmd);
+      document.getElementById('cmd-modal').addEventListener('click', e => { if (e.target.id === 'cmd-modal') closeCmd(); });
+      document.getElementById('cmd-input').addEventListener('input', e => { cmdIdx = 0; renderCmdResults(e.target.value); });
+      document.getElementById('cmd-results').addEventListener('click', e => {
+        const btn = e.target.closest('[data-cmd-idx]');
+        if (btn && cmdFiltered[Number(btn.dataset.cmdIdx)]) cmdFiltered[Number(btn.dataset.cmdIdx)].action();
+      });
+      document.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const m = document.getElementById('cmd-modal');
+          if (m.classList.contains('hidden')) openCmd(); else closeCmd();
+        } else if (e.key === 'Escape') {
+          closeCmd();
+        } else if (!document.getElementById('cmd-modal').classList.contains('hidden')) {
+          if (e.key === 'ArrowDown' && cmdFiltered.length) {
+            e.preventDefault(); cmdIdx = (cmdIdx + 1) % cmdFiltered.length; renderCmdResults(document.getElementById('cmd-input').value);
+          } else if (e.key === 'ArrowUp' && cmdFiltered.length) {
+            e.preventDefault(); cmdIdx = (cmdIdx - 1 + cmdFiltered.length) % cmdFiltered.length; renderCmdResults(document.getElementById('cmd-input').value);
+          } else if (e.key === 'Enter' && cmdFiltered[cmdIdx]) {
+            e.preventDefault(); cmdFiltered[cmdIdx].action();
+          }
+        }
+      });
+    });
+  </script>
 </body>
 </html>
